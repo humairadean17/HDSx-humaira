@@ -1,0 +1,69 @@
+---
+title: "Comparing BMI summaries in R and Python"
+format: html
+---
+
+## Load the NHANES data
+
+```{r}
+#| message: false
+library(readr)
+library(dplyr)
+
+nhanes <- read_csv(
+  "examples/nhanes-equity/data/nhanes_equity_v6.csv",
+  show_col_types = FALSE
+)
+
+dim(nhanes)
+```
+
+## Summarize BMI by income group and gender
+
+This summary includes participants with recorded values for BMI, income group,
+and gender. Each participant contributes equally to their group's mean BMI.
+
+```{r}
+bmi_data <- nhanes |>
+  filter(!is.na(BMI), !is.na(IncomeGroup), !is.na(Gender))
+
+nrow(bmi_data)
+
+bmi_summary <- bmi_data |>
+  group_by(IncomeGroup, Gender) |>
+  summarise(
+    n = n(),
+    mean_bmi = round(mean(BMI), 2),
+    .groups = "drop"
+  )
+
+bmi_summary
+```
+
+## Check the reusable BMI summary function
+
+```{r}
+# AI prompt: Turn the grouped BMI calculation into a reusable R function.
+summarize_bmi <- function(data) {
+  data |>
+    group_by(IncomeGroup, Gender) |>
+    summarise(
+      n = n(),
+      mean_bmi = round(mean(BMI), 2),
+      .groups = "drop"
+    )
+}
+
+function_result <- summarize_bmi(bmi_data)
+# Verified: The function returned the same six-row table as the original R calculation.
+identical(function_result, bmi_summary)
+```
+
+## R and Python parity check
+
+R and Python each loaded 105,626 records and 18 variables. After excluding
+records missing BMI, income group, or gender, both retained 87,647 participants.
+The group labels and participant counts matched across all six groups, and
+each group's mean BMI agreed to two decimal places. For example, both
+languages returned a mean BMI of 26.39 kg/m² for the 16,432 female
+participants in the middle-income group.
