@@ -1,0 +1,86 @@
+
+```{r}
+library(readr)
+library(dplyr)
+library(tibble)
+
+candidate_paths <- c(
+  "examples/nhanes-equity/data/nhanes_equity_v6.csv",
+  "../../examples/nhanes-equity/data/nhanes_equity_v6.csv"
+)
+
+nhanes_path <- candidate_paths[file.exists(candidate_paths)][1]
+if (is.na(nhanes_path)) {
+  stop("Could not find examples/nhanes-equity/data/nhanes_equity_v6.csv")
+}
+
+nhanes_analysis <- read_csv(nhanes_path, show_col_types = FALSE)
+
+nhanes_analysis |>
+  summarise(
+    rows = n(),
+    missing_bmi = sum(is.na(BMI)),
+    missing_income = sum(is.na(IncomeGroup))
+  )
+  ```
+
+```{r}
+
+nhanes_analysis |>
+  filter(!is.na(BMI), !is.na(IncomeGroup), Age >= 20, Age <= 80) |>
+  group_by(IncomeGroup) |>
+  summarise(
+    n = n(),
+    mean_bmi = round(mean(BMI), 1),
+    .groups = "drop"
+  )
+  ```
+
+```{r} 
+  eligible_age <- nhanes_analysis |>
+  filter(!is.na(Age), between(Age, 20, 80))
+
+analysis_cohort <- eligible_age |>
+  filter(!is.na(BMI), !is.na(IncomeGroup))
+
+cohort_flow <- tibble(
+  stage = c(
+    "Rows in dataset",
+    "Age 20–80, inclusive",
+    "Complete BMI and IncomeGroup"
+  ),
+  n = c(
+    nrow(nhanes_analysis),
+    nrow(eligible_age),
+    nrow(analysis_cohort)
+  )
+)
+
+cohort_flow
+```
+
+```{r}
+analysis_cohort |>
+  group_by(IncomeGroup) |>
+  summarise(
+    n = n(),
+    mean_bmi = round(mean(BMI), 1),
+    .groups = "drop"
+  )
+  ```
+
+  ```{r}
+  vars <- c("BMI", "IncomeGroup")
+
+missingness_table <- tibble(variable = vars) |>
+  rowwise() |>
+  mutate(
+    n = nrow(eligible_age),
+    missing_n = sum(is.na(eligible_age[[variable]])),
+    missing_pct = round(100 * missing_n / n, 1),
+    nonmissing_n = n - missing_n
+  ) |>
+  ungroup()
+
+missingness_table
+```

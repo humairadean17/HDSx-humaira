@@ -1,0 +1,78 @@
+---
+title: "Assignment 2 Starter Analysis"
+format: html
+---
+
+## Setup
+
+```{r}
+#| message: false
+#| warning: false
+library(tidyverse)  # AI-EDIT(2026-06-23): tidyverse-default — consolidated core library() calls into library(tidyverse)
+```
+
+## Load Data
+
+```{r}
+nhanes <- read_csv("examples/nhanes-equity/data/nhanes_equity_v6.csv", show_col_types = FALSE)
+```
+
+## Inspect
+
+```{r}
+dim(nhanes)
+names(nhanes)
+glimpse(nhanes)
+colSums(is.na(nhanes))
+```
+
+# AI prompt: Calculate the percentage of participant records missing BMI.
+# Verified: R returned 8.857668%, consistent with 9,356 missing BMI values in 105,626 records.
+sum(is.na(nhanes$BMI)) / nrow(nhanes) * 100
+
+
+
+Of the 105,626 participant records, 9,356 (8.86%) were missing a BMI value.
+
+## Summarize
+
+Replace this example with your own summary if you choose a different question.
+
+```{r}
+bmi_summary <- nhanes |>
+  filter(!is.na(BMI), !is.na(IncomeGroup)) |>
+  group_by(IncomeGroup) |>
+  summarise(
+    n = n(),
+    mean_bmi = mean(BMI),
+    .groups = "drop"
+  )
+
+bmi_summary
+```
+
+Among participants with recorded BMI and income group, mean BMI was highest in the middle-income group (26.0), followed by the high-income group (25.9). 
+
+## Function
+
+```{r}
+mean_with_n <- function(x) {
+  tibble(
+    n = sum(!is.na(x)),
+    mean = mean(x, na.rm = TRUE)
+  )
+}
+
+mean_with_n(nhanes$BMI)
+```
+
+## Save Output
+
+```{r}
+dir.create("assignments/assignment02-r-with-ai/submission/output", recursive = TRUE, showWarnings = FALSE)
+write_csv(bmi_summary, "assignments/assignment02-r-with-ai/submission/output/summary_table.csv")
+```
+
+## AI Audit Note
+
+I used Copilot to help me interpret some of the data. I checked the csv against the summary provided by R and confirmed that the middle income group had the highest BMI and 32414 participants. 
