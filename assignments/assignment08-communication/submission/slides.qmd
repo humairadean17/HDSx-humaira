@@ -1,0 +1,44 @@
+---
+title: "Average BMI across three income groups"
+author: "Humaira Dean"
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+bibliography: ../../../references.bib
+---
+
+## How similar were the three group averages?
+
+This briefing is for a community health team preparing to explain BMI data
+to the public.
+
+We compared average body mass index (BMI) across three income groups.
+The table includes 50,851 participants aged 20–80 with a recorded BMI and
+income group.
+
+## Average BMI ranged from 28.6 to 29.4 across income groups
+
+| Income group | Participants | Average BMI (kg/m²) |
+|---|---:|---:|
+| Low | 15,293 | 29.4 |
+| Middle | 19,228 | 29.3 |
+| High | 16,330 | 28.6 |
+
+The low- and middle-income groups had nearly identical averages.
+The largest gap was 0.8 BMI points, between the low- and high-income groups.
+
+Source: Assignment 6, Table 1, using the course snapshot of CDC/NCHS
+National Health and Nutrition Examination Survey data [@cdc-nhanes].
+
+## What can the team say publicly?
+
+**A sentence for the briefing:** “In this sample, average BMI ranged from
+28.6 to 29.4 across the three income groups.”
+
+Each participant counted equally in this calculation. These figures describe
+the people included in the table. They cannot establish that income caused
+the difference.
+
+**Next step:** Before using these figures in a national briefing, repeat
+the analysis using the NHANES survey weights and design.
