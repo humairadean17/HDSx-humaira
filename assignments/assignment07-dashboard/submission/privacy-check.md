@@ -1,0 +1,1 @@
+The dashboard preview displays average BMI by survey cycle for the selected income group. No individual participant records or identifiers appear in the screenshot. The caption describes the results as unweighted, and the briefing makes no claims about individuals, small subgroups, or causation.

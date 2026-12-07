@@ -1,0 +1,1 @@
+The dashboard shows unweighted average BMI among participants aged 20–80 in the selected income group. These averages describe the classroom sample and cannot establish a national BMI trend or show that income caused BMI to change
