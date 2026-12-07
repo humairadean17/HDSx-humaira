@@ -1,0 +1,96 @@
+---
+title: "Exploratory analysis of BMI by income group"
+format: html
+---
+
+## Data source and analysis cohort
+
+I used the NHANES CSV snapshot provided in the course repository. The cohort
+included participants with a recorded age from 20 through 80 years, including
+both endpoints. At this stage, eligibility depended only on age. I retained
+records with missing BMI or income group so I could report those gaps.
+
+```{r}
+#| message: false
+library(readr)
+library(dplyr)
+
+nhanes <- read_csv(
+  "examples/nhanes-equity/data/nhanes_equity_v6.csv",
+  show_col_types = FALSE
+)
+
+# AI prompt: Define the age 20–80 cohort and check both endpoints.
+# Verified: The cohort contains 57,137 records, including 993 aged 20 and 2,716 aged 80.
+cohort <- nhanes |>
+  filter(between(Age, 20, 80))
+
+cohort |>
+  summarise(
+    source_records = nrow(nhanes),
+    cohort_records = n(),
+    age_20 = sum(Age == 20),
+    age_80 = sum(Age == 80)
+  )
+```
+
+## Missingness in the analysis cohort
+
+For each variable, the percentage missing uses all participants aged 20–80
+as the denominator.
+
+```{r}
+# AI prompt: Count missing values for the Table 1 variables within the age-defined cohort.
+# Verified: Among 57,137 eligible records, 1,009 lacked BMI and 5,395 lacked income group.
+missingness <- cohort |>
+  summarise(across(c(Age, BMI, IncomeGroup), ~ sum(is.na(.x)))) |>
+  tidyr::pivot_longer(
+    cols = everything(),
+    names_to = "variable",
+    values_to = "n_missing"
+  ) |>
+  mutate(pct_missing = round(100 * n_missing / nrow(cohort), 2))
+
+knitr::kable(
+  missingness,
+  col.names = c("Variable", "Missing records", "Percent missing"),
+  digits = 2
+)
+```
+
+# Verified: Among 57,137 eligible records, 1,009 lacked BMI and 5,395 lacked income group.
+
+## Table 1. Participant characteristics by income group
+
+After reporting missingness in the age-defined cohort, I included participants
+with recorded BMI and income group in Table 1. Each group’s N is the number
+of participants contributing to both its BMI and age summaries.
+
+```{r}
+# AI prompt: Summarize participant count, BMI, and age by income group.
+# Verified: The three group counts sum to 50,851, and the exported CSV matches the displayed table.
+table1_data <- cohort |>
+  filter(!is.na(BMI), !is.na(IncomeGroup))
+
+table1 <- table1_data |>
+  group_by(IncomeGroup) |>
+  summarise(
+    N = n(),
+    `BMI, mean (SD)` = sprintf("%.1f (%.1f)", mean(BMI), sd(BMI)),
+    `Age in years, mean (SD)` = sprintf("%.1f (%.1f)", mean(Age), sd(Age)),
+    .groups = "drop"
+  )
+
+write_csv(table1, "assignments/assignment06-eda-ai-audit/submission/table1.csv")
+knitr::kable(table1)
+```
+
+## Methods note
+
+I used unweighted descriptive statistics to summarize the course’s NHANES
+snapshot. The age-defined cohort included 57,137 participants aged 20–80.
+After documenting missing values, I summarized the 50,851 participants with
+recorded BMI and income group. Each participant contributed equally to their
+group’s mean and standard deviation. These comparisons describe the included
+records; they do not estimate national averages or establish that income
+causes differences in BMI.
